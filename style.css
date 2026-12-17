@@ -832,3 +832,241 @@ footer,
 #arMode:not([hidden]) ~ * {
   pointer-events: none;
 }
+#mission.working {
+  width: min(382px, calc(100vw - 28px));
+  max-height: calc(100dvh - 185px);
+  overflow: auto;
+}
+.machine {
+  --unit: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  font-size: 15px;
+}
+.machine button,
+#spatial .machine button {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 15px;
+  flex: auto;
+  touch-action: manipulation;
+}
+.machine button.engaged {
+  border-color: #67edcc;
+  color: #89ffdf;
+  background: #134b47 !important;
+}
+.patch {
+  display: grid;
+  grid-template-columns: 37% 26% 37%;
+  align-items: stretch;
+}
+.patch > div {
+  display: grid;
+  gap: 7px;
+}
+.patch svg {
+  width: 100%;
+  height: 100%;
+  max-height: 151px;
+}
+.patch i {
+  background: var(--wire);
+  box-shadow: 0 0 12px var(--wire);
+  width: 10px;
+  height: 10px;
+  border: 2px solid #071c2a;
+  margin: 0;
+  border-radius: 3px;
+}
+.bank,
+.fader,
+.controlMeter,
+.rotors {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+}
+.bank button,
+#spatial .bank button {
+  min-height: 76px;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.rocker {
+  display: block;
+  width: 52px;
+  height: 24px;
+  border-radius: 18px;
+  background: #783e32;
+  padding: 3px;
+}
+.rocker:before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ff9261;
+}
+.engaged .rocker {
+  background: #102e36;
+}
+.engaged .rocker:before {
+  margin-left: auto;
+  background: #72efdb;
+}
+.rotors > div {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  justify-items: center;
+  flex: 1;
+}
+.rotors button {
+  width: 100%;
+}
+.machine button.rotor,
+#spatial .machine button.rotor {
+  width: min(72px, 17vw);
+  aspect-ratio: 1;
+  border: 3px solid #98acbf;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bacdd8, #627b91);
+  box-shadow: inset 0 0 0 6px #43556d;
+  touch-action: none;
+  cursor: grab;
+  color: #081324;
+  font: bold 29px monospace;
+  user-select: none;
+  padding: 0;
+}
+.rotor span {
+  width: 70%;
+  height: 8px;
+  background: #0a1a2a;
+  transform: rotate(var(--angle));
+  border-right: 10px solid #14ffcb;
+}
+.rotors b,
+.reference {
+  color: #94f9dc;
+  font: 600 16px monospace;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.controlMeter {
+  background: #091522;
+  padding: 14px;
+  border: 1px solid #2a4357;
+  border-radius: 12px;
+}
+.controlMeter strong {
+  font: 700 29px monospace;
+  color: #69f2db;
+}
+.controlMeter span {
+  text-align: right;
+}
+.fader input {
+  width: 65%;
+  height: 46px;
+  accent-color: #6bf5dd;
+  touch-action: none;
+  min-width: 0;
+}
+#spatial .machine {
+  font-size: 24px;
+  gap: 12px;
+}
+#spatial .machine button {
+  font-size: 24px;
+  min-height: 57px;
+}
+#spatial .patch svg {
+  max-height: 215px;
+}
+#spatial .machine button.rotor {
+  width: 82px;
+  font-size: 38px;
+}
+#spatial .rotors b,
+#spatial .reference {
+  font-size: 24px;
+}
+#spatial .bank button {
+  height: 110px;
+}
+#spatial .fader input {
+  transform: scaleY(1.7);
+}
+#spatial .machine .primary {
+  background: #64f2db;
+  color: #102031;
+}
+#mission.working .taskText {
+  display: block;
+}
+@media (max-width: 800px), (max-height: 610px) {
+  #mission.working {
+    max-height: calc(100dvh - 142px);
+    width: min(365px, calc(100vw - 24px));
+  }
+  #mission.working h1 {
+    font-size: 19px;
+  }
+}
+.bay {
+  height: 60px;
+  background: repeating-linear-gradient(#04101b 0 4px, #122131 4px 6px);
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #53697c;
+  border-radius: 7px;
+}
+.bay .ssd {
+  position: absolute;
+  left: 2%;
+  top: 5%;
+  width: 61%;
+  height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(var(--offset));
+  background: linear-gradient(
+    180deg,
+    #527189,
+    #132438 20%,
+    #2d495e 80%,
+    #091827
+  );
+  border: 2px solid #7990a0;
+  border-right: 9px solid #9aafbe;
+  border-radius: 6px;
+  color: white;
+  font: 600 16px monospace;
+}
+.bay .ssd:before {
+  content: "";
+  margin-right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #79ffd0;
+  box-shadow: 0 0 10px #70ffd8;
+}
+.bay .fault:before {
+  background: #ff744c;
+  box-shadow: 0 0 10px #ff744c;
+}
+#spatial .bay .ssd {
+  font-size: 24px;
+}
+#spatial .machine .patch i {
+  display: block;
+}

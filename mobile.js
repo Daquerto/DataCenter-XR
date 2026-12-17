@@ -17,7 +17,7 @@ const panel = $("spatial"),
   video = $("video");
 function arGuide(error = "") {
   modal(
-    "AR без шлема",
+    step ? "Продолжить · шаг " + Math.min(step, 10) + " из 10" : "AR без шлема",
     (error ? '<p class="err">' + error + "</p>" : "") +
       '<p>1. На ноутбуке откройте метку. Её можно распечатать.</p><a class="markerLink" href="marker.html" target="_blank" rel="noopener">Показать метку и QR-код</a><p>2. Сканируйте QR-код телефоном либо откройте на нём этот сайт и нажмите AR.</p><p>3. Разрешите камеру и наведите её на большой квадрат. Для удобства можно закрепить кадр.</p><button class="primary" onclick="launchAR(false)">Включить камеру</button><button onclick="launchAR(true)">Репетиция без камеры</button><button onclick="leaveAR()">Продолжить в 3D</button>',
     "МОБИЛЬНАЯ ЛАБОРАТОРИЯ",
@@ -49,6 +49,7 @@ window.addEventListener("pagehide", shutdown);
 async function launchAR(demo) {
   shutdown();
   closeBox();
+  if (typeof saveShift === "function") saveShift();
   let stamp = requestID;
   practiceAR = demo;
   if (!demo) {
@@ -203,39 +204,16 @@ function arRack(i) {
 }
 function drawAR(force) {
   if (!window.isAR) return;
-  let key = [
-    step,
-    arHint,
-    msg,
-    processState?.paused,
-    Math.floor(processState?.seconds || 0),
-  ].join("|");
+  let key = [step, arHint, msg, processState?.kind].join("|");
   if (!force && signature === key) return;
   signature = key;
   let [title, desc] = plan(),
     body = "",
     tip = arHint ? advice() : msg || desc;
   if (processState) {
-    const p = processState,
-      [a, b, c, d] = reading();
-    title = p.title;
-    tip = advice();
-    body =
-      '<div class="readout">' +
-      a +
-      " · " +
-      b +
-      "<br>" +
-      c +
-      " · " +
-      d +
-      '</div><div class="meter"><div style="width:' +
-      (100 * p.seconds) / p.duration +
-      '%"></div></div><button onclick="pauseOp()">' +
-      (p.paused ? "Продолжить" : "Пауза") +
-      " · " +
-      Math.ceil(p.duration - p.seconds) +
-      " с</button>";
+    title = processState.title;
+    tip = arHint ? advice() : processState.feedback || taskInfo()[0];
+    body = jobHTML();
   } else if (step === 0) {
     tip =
       "Выберите аварийную стойку, найдите отказавший диск и восстановите сервис. Нажимайте прямо на панель.";
@@ -310,4 +288,3 @@ function drawAR(force) {
     "</p>" +
     body;
 }
-if (location.hash === "#ar") arGuide();

@@ -2,14 +2,7 @@
 window.hints = 0;
 let idleTimer;
 function advice() {
-  if (processState)
-    return processState.paused
-      ? "Нажмите «Продолжить»."
-      : [
-          "Дождитесь нуля сессий. Затем откройте управление питанием.",
-          "Дождитесь окончания копирования. Затем откройте контрольный тест.",
-          "После возврата трафика откроется оценка.",
-        ][[4, 8, 10].indexOf(step)];
+  if (processState) return taskInfo()[1];
   return [
     "Для тренировки нажмите «Начать смену». Для камеры выберите AR.",
     "Нажмите на оранжевую стойку " + rackName() + " со знаком «!».",
@@ -27,7 +20,7 @@ function advice() {
 }
 function armHint() {
   clearTimeout(idleTimer);
-  if (step > 0 && step < 11 && !processState)
+  if (step > 0 && step < 11)
     idleTimer = setTimeout(() => showHint(false), 18000);
 }
 function assistRefresh() {
@@ -63,6 +56,7 @@ function showHint(manual) {
   if (immersive) return;
   clearTimeout(idleTimer);
   if (manual) window.hints++;
+  if (typeof saveShift === "function") saveShift();
   if (window.isAR) {
     arHint = true;
     drawAR(true);
@@ -77,8 +71,9 @@ function showHint(manual) {
   }
   area.hidden = false;
   area.textContent =
-    (!$box.open && step !== 6 ? "Нажмите «" + plan()[2] + "». " : "") +
-    advice();
+    (!processState && !$box.open && step !== 6
+      ? "Нажмите «" + plan()[2] + "». "
+      : "") + advice();
   let choice =
     step === 1
       ? root.querySelector(".racks .bad")

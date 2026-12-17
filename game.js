@@ -201,7 +201,7 @@ function options() {
       ],
       4: [
         ["Остановить сервер", "На узле ещё есть активные сессии."],
-        ["Перевести на R2 и дождаться 0 сессий", true],
+        ["Настроить перенос на R2", true],
       ],
       5: [
         ["Отключить питание всей стойки", "Это остановит соседние серверы."],
@@ -280,6 +280,8 @@ function telemetry() {
   );
 }
 function refresh() {
+  if (typeof saveShift === "function") saveShift();
+  if (!processState) $("mission").classList?.remove("working");
   if (typeof assistRefresh === "function") assistRefresh();
   if (processState) {
     renderOp();
@@ -335,6 +337,7 @@ function closeBox() {
 }
 $("close").onclick = closeBox;
 function begin() {
+  if (step) return;
   if (!enabled && !ac) audioStart();
   start = Date.now();
   step = 1;
@@ -447,6 +450,7 @@ function consoleView() {
   );
 }
 function answer(i) {
+  if (processState) return;
   let [label, correct] = options()[i];
   log.push({
     task: plan()[0],
@@ -456,6 +460,7 @@ function answer(i) {
   });
   if (correct !== true) {
     mistakes++;
+    if (typeof saveShift === "function") saveShift();
     ping(false);
     msg = correct;
     if (immersive) paintMenu();
@@ -464,7 +469,7 @@ function answer(i) {
     if (typeof showHint === "function") showHint(false);
     return;
   }
-  if ([4, 8, 10].includes(step)) {
+  if (jobs[step]) {
     runOperation(i);
     return;
   }
@@ -549,6 +554,13 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 function restart() {
+  if (
+    step > 0 &&
+    step < 11 &&
+    !restoring &&
+    !confirm("Сбросить текущую смену и все выполненные действия?")
+  )
+    return;
   processState = null;
   closeBox();
   rackState(target, "ok");
@@ -707,7 +719,7 @@ function loop(t) {
     stamp = t;
     frames = 0;
   }
-  tickOp(dt);
+
   if (window.isAR) {
     if (!renderer) requestAnimationFrame(loop);
     return;
@@ -715,9 +727,17 @@ function loop(t) {
   if (!immersive) {
     if (!$box.open) move(dt);
     viewpoint();
-    let key = [W, H, yaw, pitch, player.x, player.z, step, target.name].join(
-      "|",
-    );
+    let key = [
+      W,
+      H,
+      yaw,
+      pitch,
+      player.x,
+      player.z,
+      step,
+      processState?.kind,
+      target.name,
+    ].join("|");
     if (cache !== key || dirty) {
       pins();
       if (!renderer) raster();
@@ -754,7 +774,7 @@ const handles = Array.from({ length: 4 }, (_, i) => {
   h.onpointerup = (e) => {
     h.style.transform = "";
     down = undefined;
-    if (step === 6) {
+    if (step === 6 && !processState) {
       answer(i);
       if (step === 6) toast(msg);
     }
@@ -768,7 +788,7 @@ const handles = Array.from({ length: 4 }, (_, i) => {
 function drivePins() {
   handles.forEach((h, i) => {
     h.style.display = "none";
-    if (step !== 6 || current !== target) return;
+    if (processState || step !== 6 || current !== target) return;
     let v = target.front
       .localToWorld(new V((i - 1.5) * 0.264, 0.015, 0))
       .project(camera);

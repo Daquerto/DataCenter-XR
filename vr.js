@@ -14,7 +14,7 @@ function placeMenu() {
 function paintMenu() {
   if (!menu) return;
   placeMenu();
-  if (step === 6 && !vrMap) {
+  if (step === 6 && !processState && !vrMap) {
     menu.position.y = 2.22;
     menu.scale.setScalar(0.78);
   } else menu.scale.setScalar(1);
@@ -80,17 +80,68 @@ function paintMenu() {
         visit(target);
       });
   } else if (processState) {
-    let p = processState,
-      [a, b, d, e] = reading();
-    text(p.title, 40, 180, 57);
-    text(a + "   " + b, 40, 306, 42);
-    text(d + "   " + e, 40, 390, 42);
-    c.fillStyle = "#244663";
-    c.fillRect(40, 485, 1110, 40);
-    c.fillStyle = "#4bf4d2";
-    c.fillRect(40, 485, (1110 * p.seconds) / p.duration, 40);
-    text("Осталось " + Math.ceil(p.duration - p.seconds) + " с", 40, 615, 44);
-    button(40, 720, 1100, 110, p.paused ? "Продолжить" : "Пауза", pauseOp);
+    const p = processState,
+      k = p.kind;
+    text(p.title, 40, 164, 50);
+    text(p.feedback || taskInfo()[0], 40, 235, 37);
+    function grid(i, label, action, on = false) {
+      button(
+        42 + (i % 2) * 562,
+        290 + Math.floor(i / 2) * 98,
+        535,
+        85,
+        label,
+        action,
+        on ? "#077b71" : "#20435e",
+      );
+    }
+    if (sliderStops[k]) {
+      text(meterText(), 45, 550, 40);
+      grid(0, "− 5%", () => work("level", 0, -5));
+      grid(1, "+ 5%", () => work("level", 0, 5));
+      text(p.value + "%", 45, 460, 56);
+    } else if (k === "patch")
+      lines.forEach((s, i) => {
+        grid(
+          i * 2,
+          "U-07 / " + s,
+          () => work("port", i, 0),
+          p.selected === i || p.values[i],
+        );
+        grid(i * 2 + 1, "R2 / " + s, () => work("port", i, 1), p.values[i]);
+      });
+    else if (k === "power" || k === "test" || k === "copy" || k === "standby") {
+      const list = {
+        power: ["A", "B"],
+        test: ["RAID", "Сеть", "Отклик"],
+        copy: ["03 · пусто", "04 · данные"],
+        standby: ["Отключить", "Резерв"],
+      }[k];
+      list.forEach((s, i) =>
+        grid(
+          i,
+          s,
+          () =>
+            work(
+              {
+                power: "switch",
+                test: "test",
+                copy: "disk",
+                standby: "standby",
+              }[k],
+              i,
+            ),
+          k === "standby" ? i && p.values[0] : p.values[i] || p.selected === i,
+        ),
+      );
+    } else
+      p.turns.forEach((v, i) => {
+        let label = i + 1 + " · " + v + "  ";
+        grid(i * 2, label + "−", () => work("dial", i, -1));
+        grid(i * 2 + 1, label + "+", () => work("dial", i, 1));
+      });
+    text(taskInfo()[1], 40, 725, 33, "#a4d5e6");
+    button(40, 770, 1110, 92, "Подтвердить", () => work("confirm"), "#08776e");
   } else {
     text(plan()[0], 36, 151, 53);
     text(
