@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Data Center XR · Аварийная смена</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="world"></canvas>
+      <div id="pins"></div>
+    </main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="#5cf1da">
+          <path
+            d="M1 10 18 2l17 8-17 8zm0 8 5-2.5 12 5.7 12-5.7 5 2.5-17 8zm0 8 5-2.5 12 5.7 12-5.7 5 2.5-17 8z"
+          /></svg
+        >DATA CENTER <em>XR</em>
+      </div>
+      <div class="divider"></div>
+      <span class="wide">Симулятор инженера</span>
+      <div class="space"></div>
+      <span id="time">00:00</span><button id="audio" aria-label="Звук"></button
+      ><button id="help" aria-label="Управление">?</button
+      ><button id="full" aria-label="Полный экран"></button
+      ><button id="vr">VR</button>
+    </header>
+    <section id="mission"></section>
+    <div id="loc"></div>
+    <div id="cross"></div>
+    <div id="toast" role="status"></div>
+    <footer>
+      <button id="map">Карта зала</button>
+      <div id="guide">
+        <kbd>W A S D</kbd> Движение <i></i> Потяните для обзора
+      </div>
+      <button id="home">К входу</button>
+    </footer>
+    <div id="stick"><b></b></div>
+    <dialog id="box">
+      <button id="close" aria-label="Закрыть">×</button>
+      <div id="inner"></div>
+    </dialog>
+    <script src="three.min.js"></script>
+    <script src="textures.js"></script>
+    <script src="room.js"></script>
+    <script src="operation.js"></script>
+    <script src="game.js"></script>
+    <script src="vr.js"></script>
+  </body>
+</html>
