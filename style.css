@@ -588,3 +588,247 @@ footer,
     animation: none;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#ar {
+  color: var(--cyan);
+  border-color: #5bf0dc80;
+  font-size: 15px;
+}
+.hintBtn,
+.markerLink {
+  display: flex;
+  width: 100%;
+  margin-top: 10px;
+  justify-content: center;
+  align-items: center;
+  color: #acece6;
+  font-size: 15px;
+}
+.markerLink {
+  border: 1px solid #53eddb66;
+  padding: 13px;
+  border-radius: 12px;
+}
+.advice,
+.err {
+  background: #ffbf541b;
+  color: #ffdb97;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.clue {
+  outline: 3px solid #ffd080;
+  background: #473318 !important;
+  color: #ffe1a3 !important;
+}
+#arMode {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(#253f58, #060e18);
+  overflow: hidden;
+}
+#video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.arTop,
+.arBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #05111cde;
+  gap: 6px;
+  color: #75efda;
+}
+.arTop {
+  top: 0;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+.arBottom {
+  bottom: 0;
+  justify-content: center;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.arBottom button {
+  padding: 0 10px;
+}
+.arBottom button:disabled {
+  opacity: 0.5;
+}
+#aim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(70vw, 60vh);
+  aspect-ratio: 1;
+  border: 3px dashed var(--cyan);
+  display: grid;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  text-shadow: 0 2px 6px black;
+  font-weight: bold;
+  background: #06122466;
+  border-radius: 20px;
+}
+#spatial {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  width: 600px;
+  height: 600px;
+  padding: 22px;
+  border: 5px solid var(--cyan);
+  border-radius: 20px;
+  background: linear-gradient(140deg, #163247, #071725 75%);
+  box-shadow: 0 0 35px #31e3d980;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  line-height: 1.16;
+}
+#spatial small {
+  font-size: 21px;
+  display: flex;
+  justify-content: space-between;
+}
+#spatial h2 {
+  margin: 0;
+  font-size: 37px;
+}
+#spatial p {
+  margin: 0;
+  color: #e0eaf4;
+  font-size: 25px;
+}
+#spatial .lit {
+  color: #ffdc94;
+}
+#spatial button {
+  font-size: 26px;
+  min-height: 63px;
+  font-weight: bold;
+  flex: 1;
+  max-height: 92px;
+  background-color: #1b3c54;
+  border-radius: 12px;
+}
+#spatial button.primary {
+  background: var(--cyan);
+}
+#spatial .bad {
+  background-color: #753322;
+  color: #fff4d8;
+}
+.tele {
+  font-size: 23px;
+  background: #061420;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.tele div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px;
+}
+.tele b {
+  color: #94f8ed;
+}
+.readout {
+  font-size: 34px;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+.squareMap,
+.driveArt {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.squareMap {
+  height: 350px;
+}
+.driveArt {
+  padding: 18px;
+  background: #020b14;
+  border-radius: 14px;
+  min-height: 138px;
+  margin: 12px 0;
+}
+.driveArt span,
+#spatial .driveArt button {
+  display: grid;
+  background: repeating-linear-gradient(0deg, #20374c 0 5px, #091523 5px 10px);
+  border: 4px solid #485d6c;
+  border-radius: 10px;
+  height: 100px;
+  text-shadow: 0 2px 3px black;
+}
+.driveArt span:before,
+.driveArt button:before {
+  content: "";
+  margin: 10px;
+  height: 8px;
+  width: 34px;
+  background: #75fadc;
+  box-shadow: 0 0 15px #43ffcd;
+}
+.driveArt span.broken:before,
+.driveArt button.bad:before {
+  background: #ff6433;
+  box-shadow: 0 0 20px red;
+}
+@media (max-width: 520px) {
+  #vr {
+    display: none;
+  }
+  header {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  #mission {
+    width: calc(100% - 24px);
+    max-height: 40dvh;
+    overflow: auto;
+  }
+  .hintBtn {
+    min-height: 35px;
+    margin-top: 6px;
+  }
+}
+@media (max-height: 520px) {
+  #mission {
+    max-height: 60dvh;
+    overflow: auto;
+  }
+}
+@media (max-width: 800px) {
+  #mission:has(.advice:not([hidden])) {
+    max-height: 58dvh;
+  }
+}
+@media (max-height: 520px) {
+  #mission:has(.advice:not([hidden])) {
+    max-height: 68dvh;
+  }
+}
+#arMode:not([hidden]) ~ * {
+  pointer-events: none;
+}

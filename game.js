@@ -280,6 +280,7 @@ function telemetry() {
   );
 }
 function refresh() {
+  if (typeof assistRefresh === "function") assistRefresh();
   if (processState) {
     renderOp();
     return;
@@ -305,7 +306,9 @@ function refresh() {
         ).join("") +
         "</div>"
       : "");
+  $("mission").scrollTop = 0;
   $("action").onclick = actionMain;
+  if (typeof attachHelp === "function") attachHelp();
   $("loc").textContent = current
     ? "СТОЙКА " + current.name
     : "ЗАЛ 01  /  РЯДЫ A–B";
@@ -323,6 +326,7 @@ function modal(title, body, sub = "ЗАЛ 01", type = "other") {
     body +
     '<div id="notice" role="status"></div>';
   if (!$box.open) $box.showModal();
+  if (typeof dialogHelp === "function") dialogHelp(type);
 }
 function closeBox() {
   if ($box.open) $box.close();
@@ -335,7 +339,7 @@ function begin() {
   start = Date.now();
   step = 1;
   refresh();
-  if (!immersive) showMap();
+  if (!immersive && !window.isAR) showMap();
 }
 function actionMain() {
   if (!step) return begin();
@@ -409,7 +413,7 @@ function visit(r) {
     ping();
   }
   refresh();
-  if (!immersive) consoleView();
+  if (!immersive && !window.isAR) consoleView();
 }
 function consoleView() {
   let data = telemetry()
@@ -455,7 +459,9 @@ function answer(i) {
     ping(false);
     msg = correct;
     if (immersive) paintMenu();
-    else $("notice").textContent = correct;
+    else if (window.isAR) drawAR(true);
+    else if ($("notice")) $("notice").textContent = correct;
+    if (typeof showHint === "function") showHint(false);
     return;
   }
   if ([4, 8, 10].includes(step)) {
@@ -479,7 +485,7 @@ function complete() {
     closeBox();
     finished = Date.now();
     refresh();
-    if (!immersive) results();
+    if (!immersive && !window.isAR) results();
     return;
   }
   refresh();
@@ -528,6 +534,7 @@ function download() {
             score: score(),
             seconds: elapsed(),
             mistakes,
+            hints: window.hints || 0,
             log,
           },
           null,
@@ -701,6 +708,10 @@ function loop(t) {
     frames = 0;
   }
   tickOp(dt);
+  if (window.isAR) {
+    if (!renderer) requestAnimationFrame(loop);
+    return;
+  }
   if (!immersive) {
     if (!$box.open) move(dt);
     viewpoint();

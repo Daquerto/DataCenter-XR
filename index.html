@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Data Center XR · Аварийная смена</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=11" />
   </head>
   <body>
     <main id="stage">
@@ -28,7 +28,7 @@
       <span id="time">00:00</span><button id="audio" aria-label="Звук"></button
       ><button id="help" aria-label="Управление">?</button
       ><button id="full" aria-label="Полный экран"></button
-      ><button id="vr">VR</button>
+      ><button id="ar">AR</button><button id="vr">VR</button>
     </header>
     <section id="mission"></section>
     <div id="loc"></div>
@@ -46,11 +46,29 @@
       <button id="close" aria-label="Закрыть">×</button>
       <div id="inner"></div>
     </dialog>
+    <div id="arMode" hidden>
+      <video id="video" muted autoplay playsinline></video>
+      <div id="spatial"></div>
+      <div class="arTop">
+        <b id="track"></b><button onclick="leaveAR()">В 3D</button>
+      </div>
+      <div id="aim">Наведите камеру на большую метку целиком</div>
+      <div class="arBottom">
+        <button id="hold" onclick="holdPose()">Закрепить</button
+        ><button onclick="requestHint()">Подсказка</button
+        ><button onclick="arGuide()">Помощь</button>
+      </div>
+    </div>
+    <script src="cv.js"></script>
+    <script src="aruco.js"></script>
+    <script src="marker.js"></script>
     <script src="three.min.js"></script>
     <script src="textures.js"></script>
     <script src="room.js"></script>
     <script src="operation.js"></script>
-    <script src="game.js"></script>
+    <script src="game.js?v=11"></script>
     <script src="vr.js"></script>
+    <script src="assist.js"></script>
+    <script src="mobile.js"></script>
   </body>
 </html>

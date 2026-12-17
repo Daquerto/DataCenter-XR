@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Метка AR · Data Center XR</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b1521;
+      color: white;
+      font: 18px/1.5 Arial;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 4vw;
+      padding: 14px;
+    }
+    canvas {
+      width: min(92vh, 63vw);
+      height: auto;
+    }
+    section {
+      max-width: 320px;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.15;
+    }
+    b {
+      color: #65f4dc;
+    }
+    button,
+    a {
+      display: inline-block;
+      background: #163343;
+      padding: 12px;
+      color: white;
+      font: 16px Arial;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      border-radius: 10px;
+    }
+    img {
+      width: 160px;
+    }
+    p {
+      color: #c6d5e0;
+    }
+    @media (max-width: 780px) {
+      body {
+        flex-direction: column;
+      }
+      canvas {
+        width: 92vw;
+      }
+    }
+    @media print {
+      section {
+        display: none;
+      }
+      body {
+        background: white;
+      }
+      canvas {
+        width: 16cm;
+      }
+    }
+  </style>
+  <canvas id="target"></canvas>
+  <section>
+    <b>DATA CENTER XR</b>
+    <h1>Пульт обслуживания</h1>
+    <div id="qr"></div>
+    <p id="guide">
+      Откройте тренажёр на телефоне. Выберите «AR» и разрешите доступ к камере.
+    </p>
+    <p>
+      Наведите камеру на большой квадрат целиком. Оставьте видимой белую рамку.
+    </p>
+    <button onclick="print()">Печать</button>
+    <a href="./index.html">В тренажёр</a>
+  </section>
+  <script src="marker.js"></script>
+  <script src="qr.js"></script>
+  <script>
+    paintMarker(document.getElementById("target"));
+    if (location.protocol === "https:") {
+      const code = qrcode(0, "M");
+      code.addData(new URL("index.html#ar", location.href).href);
+      code.make();
+      document.getElementById("qr").innerHTML = code.createImgTag(5, 20);
+      document.getElementById("guide").textContent =
+        "Сканируйте маленький QR-код телефоном. Нажмите «Включить камеру».";
+    }
+  </script>
+</html>
