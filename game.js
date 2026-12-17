@@ -121,10 +121,13 @@ function rackName() {
   return target.name;
 }
 function plan() {
+  if (rowData()) return [rowData()[0], rowData()[1], "Открыть пульт"];
+  if (step === 11 && scenario())
+    return ["Смена завершена", scenario().result, "Итоги смены"];
   return [
     [
       "Сбой в серверной",
-      "Найдите неисправную стойку на карте и восстановите сервис. Потяните экран для обзора.",
+      "Найдите аварийную стойку и определите причину по датчикам. В серии пять разных неисправностей.",
       "Начать смену",
     ],
     [
@@ -187,6 +190,7 @@ function plan() {
   ][step];
 }
 function options() {
+  if (rowData()) return caseOptions();
   return (
     {
       2: [
@@ -233,6 +237,10 @@ function options() {
   );
 }
 function telemetry() {
+  if (rowData())
+    return rowData()[2]
+      .split(";")
+      .map((s) => s.split("|"));
   return (
     {
       2: [
@@ -292,7 +300,7 @@ function refresh() {
     '<div class="flex"><span class="pill">' +
     (step === 11 ? "ЗАВЕРШЕНО" : "ИНЦИДЕНТ") +
     '</span><div class="space"></div><small>' +
-    (step ? "ЭТАП " + Math.min(10, step) + " / 10" : "СМЕНА 01") +
+    (step ? "ЭТАП " + Math.min(10, step) + " / 10" : "СМЕНА " + round) +
     "</small></div><h1>" +
     title +
     "</h1><p>" +
@@ -426,7 +434,7 @@ function consoleView() {
     .map(
       ([s], i) =>
         '<button class="' +
-        (step === 6 && i === 2 ? "bad" : "") +
+        (!scenario() && step === 6 && i === 2 ? "bad" : "") +
         '" onclick="answer(' +
         i +
         ')">' +
@@ -441,7 +449,7 @@ function consoleView() {
       "</p>" +
       data +
       '<div style="height:12px"></div><div class="' +
-      (step === 6 ? "slots" : "") +
+      (!scenario() && step === 6 ? "slots" : "") +
       '">' +
       opts +
       "</div>",
@@ -469,7 +477,7 @@ function answer(i) {
     if (typeof showHint === "function") showHint(false);
     return;
   }
-  if (jobs[step]) {
+  if (sequence()) {
     runOperation(i);
     return;
   }
@@ -480,11 +488,11 @@ function complete() {
   ping();
   closeBox();
   step++;
-  if (step === 8) {
+  if (step === 8 && !scenario()) {
     driveDir = -1;
     driveAge = 0;
   }
-  if (step === 7) rackState(target, "empty");
+  if (step === 7 && incident !== "link") rackState(target, "empty");
   if (step === 9) rackState(target, "ok");
   if (step === 11) {
     closeBox();
@@ -494,6 +502,10 @@ function complete() {
     return;
   }
   refresh();
+  if (scenario()) {
+    toast("Готово · " + plan()[0]);
+    return;
+  }
   toast(
     [
       "",
@@ -516,9 +528,13 @@ function score() {
 function results() {
   modal(
     "Сервис восстановлен",
-    "<p>Трафик возвращён на " +
+    "<p>" +
+      caseName() +
+      " · " +
       rackName() +
-      '. Резервный узел доступен.</p><div class="row">Оценка<b>' +
+      ". " +
+      (scenario()?.result || "Зеркало восстановлено.") +
+      '</p><div class="row">Оценка<b>' +
       score() +
       ' / 100</b></div><div class="row">Время<b>' +
       time() +
@@ -535,6 +551,8 @@ function download() {
       [
         JSON.stringify(
           {
+            incident: caseName(),
+            round,
             rack: rackName(),
             score: score(),
             seconds: elapsed(),
@@ -564,6 +582,7 @@ function restart() {
   processState = null;
   closeBox();
   rackState(target, "ok");
+  if (!restoring) nextIncident();
   target = racks[(target.index + 3 + Math.floor(Math.random() * 9)) % 16];
   rackState(target, "alarm");
   step = mistakes = start = finished = 0;
@@ -687,7 +706,7 @@ function pins() {
     r.pin.hidden = true;
     r.pin.style.display = "none";
     if (
-      (step === 6 && r === target) ||
+      (!scenario() && step === 6 && r === target) ||
       (!step && !hot) ||
       v.z > 1 ||
       v.z < 0 ||
@@ -788,7 +807,7 @@ const handles = Array.from({ length: 4 }, (_, i) => {
 function drivePins() {
   handles.forEach((h, i) => {
     h.style.display = "none";
-    if (processState || step !== 6 || current !== target) return;
+    if (scenario() || processState || step !== 6 || current !== target) return;
     let v = target.front
       .localToWorld(new V((i - 1.5) * 0.264, 0.015, 0))
       .project(camera);

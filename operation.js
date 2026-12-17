@@ -32,6 +32,11 @@ const sliderStops = {
   pull: [100],
   insert: [100],
 };
+for (const [id, task] of Object.entries(actions)) names[id] = task[0];
+for (const [id, task] of Object.entries(tuning)) {
+  names[id] = task[0];
+  sliderStops[id] = task[1];
+}
 function makeJob(kind) {
   return {
     kind,
@@ -47,12 +52,23 @@ function makeJob(kind) {
 function runOperation() {
   closeBox();
   msg = "";
-  processState = makeJob(jobs[step][0]);
+  processState = makeJob(sequence()[0]);
   refresh();
 }
 function taskInfo(p = processState) {
   let k = p.kind,
     goal = sliderStops[k]?.[p.level];
+  if (actions[k]) {
+    let [, q, labels, order] = actions[k];
+    return [q, order.map((i) => labels[i]).join(" → ")];
+  }
+  if (tuning[k]) {
+    const task = tuning[k];
+    return [
+      task[2] + (task[1].length > 1 ? " " + goal + "%." : ""),
+      "Регулятор на " + goal + "%, затем подтвердите.",
+    ];
+  }
   return {
     patch: [
       "Соедините одинаковые порты слева и справа.",
@@ -108,6 +124,7 @@ function taskInfo(p = processState) {
 }
 function meterText(p = processState) {
   let v = p.value;
+  if (tuning[p.kind]) return tuning[p.kind][3](v);
   if (p.kind === "transfer")
     return (
       "Сессии U-07 · " +
@@ -130,6 +147,7 @@ function goalDigits() {
   return [3, 6, 4, 9];
 }
 function valid(p) {
+  if (actions[p.kind]) return p.level === actions[p.kind][3].length;
   switch (p.kind) {
     case "patch":
     case "test":
@@ -179,7 +197,7 @@ function work(action, i = 0, n = 0) {
       redrawJob();
       return;
     }
-    let next = jobs[step][jobs[step].indexOf(k) + 1];
+    let next = sequence()[sequence().indexOf(k) + 1];
     if (next) {
       processState = makeJob(next);
       msg = "";
@@ -189,6 +207,13 @@ function work(action, i = 0, n = 0) {
     processState = null;
     complete();
     return;
+  }
+  if (action === "task" && actions[k]) {
+    if (p.values[i]) return;
+    if (actions[k][3][p.level] !== i)
+      return fail("Следующий шаг · " + actions[k][2][actions[k][3][p.level]]);
+    p.values[i] = 1;
+    p.level++;
   }
   if (action === "port") {
     if (p.values[i]) return;
@@ -232,7 +257,8 @@ function jobHTML() {
     s +
     "</button>";
   let html = "";
-  if (k === "patch") {
+  if (actions[k]) html = actionPanel(p, button);
+  else if (k === "patch") {
     let port = (i, side) =>
       button(
         '<i style="--wire:' +

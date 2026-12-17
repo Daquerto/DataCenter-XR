@@ -3,6 +3,7 @@ window.hints = 0;
 let idleTimer;
 function advice() {
   if (processState) return taskInfo()[1];
+  if (rowData()) return "Выберите «" + rowData()[3] + "». " + rowData()[1];
   return [
     "Для тренировки нажмите «Начать смену». Для камеры выберите AR.",
     "Нажмите на оранжевую стойку " + rackName() + " со знаком «!».",
@@ -71,7 +72,7 @@ function showHint(manual) {
   }
   area.hidden = false;
   area.textContent =
-    (!processState && !$box.open && step !== 6
+    (!processState && !$box.open && (scenario() || step !== 6)
       ? "Нажмите «" + plan()[2] + "». "
       : "") + advice();
   let choice =

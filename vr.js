@@ -14,7 +14,7 @@ function placeMenu() {
 function paintMenu() {
   if (!menu) return;
   placeMenu();
-  if (step === 6 && !processState && !vrMap) {
+  if (!scenario() && step === 6 && !processState && !vrMap) {
     menu.position.y = 2.22;
     menu.scale.setScalar(0.78);
   } else menu.scale.setScalar(1);
@@ -95,7 +95,11 @@ function paintMenu() {
         on ? "#077b71" : "#20435e",
       );
     }
-    if (sliderStops[k]) {
+    if (actions[k])
+      actions[k][2].forEach((label, i) =>
+        grid(i, label, () => work("task", i), p.values[i]),
+      );
+    else if (sliderStops[k]) {
       text(meterText(), 45, 550, 40);
       grid(0, "− 5%", () => work("level", 0, -5));
       grid(1, "+ 5%", () => work("level", 0, 5));
@@ -145,7 +149,7 @@ function paintMenu() {
   } else {
     text(plan()[0], 36, 151, 53);
     text(
-      step === 6
+      !scenario() && step === 6
         ? "Укажите диск лучом на стойке или выберите его номер."
         : plan()[1],
       36,
@@ -183,7 +187,7 @@ function paintMenu() {
           72,
           s,
           () => answer(i),
-          step === 6 && i === 2 ? "#a14328" : "#1c4963",
+          !scenario() && step === 6 && i === 2 ? "#a14328" : "#1c4963",
         ),
       );
       text(msg, 36, 810, 33, "#ffb386");
@@ -221,7 +225,7 @@ function initMenu() {
         .set(0, 0, -1)
         .transformDirection(controller.matrixWorld);
       let h = ray.intersectObject(menu, false)[0];
-      if (!h && step === 6 && !vrMap) {
+      if (!h && !scenario() && step === 6 && !vrMap) {
         let hit = ray.intersectObject(target.front, false)[0];
         if (
           hit &&

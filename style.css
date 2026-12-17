@@ -1070,3 +1070,36 @@ footer,
 #spatial .machine .patch i {
   display: block;
 }
+.procedure {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.procedure button,
+.machine .procedure button {
+  min-height: 60px;
+  background: linear-gradient(#2a4359, #162c3f);
+  border-bottom: 4px solid #020a10;
+}
+.procedure button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.procedure .led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #738293;
+}
+.procedure .engaged .led {
+  background: #61efd4;
+  box-shadow: 0 0 9px #57ffde;
+}
+.procedure + .meter {
+  margin: 0;
+}
+.procedure.thermal button:first-child {
+  border-color: coral;
+}
+.procedure.banks button:first-child {
+  color: #ffb097;
+}

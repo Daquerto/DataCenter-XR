@@ -216,7 +216,7 @@ function drawAR(force) {
     body = jobHTML();
   } else if (step === 0) {
     tip =
-      "Выберите аварийную стойку, найдите отказавший диск и восстановите сервис. Нажимайте прямо на панель.";
+      "Выберите аварийную стойку, определите причину аварии и восстановите сервис. Нажимайте прямо на панель.";
     body =
       '<div class="driveArt"><span></span><span></span><span class="broken"></span><span></span></div><button class="primary" onclick="begin()">Начать смену</button>';
   } else if (step === 1) {
@@ -238,7 +238,7 @@ function drawAR(force) {
         .join("") +
       "</div>";
   } else if (step === 11) {
-    tip = "Трафик возвращён. Резерв готов к работе.";
+    tip = "Сервис восстановлен. Задания выполнены.";
     body =
       '<div class="readout">' +
       score() +
@@ -249,14 +249,15 @@ function drawAR(force) {
       '</div><button class="primary" onclick="download()">Скачать журнал</button><button onclick="restart()">Новая смена</button>';
   } else {
     if (!arHint && !msg)
-      tip = step === 6 ? "Нажмите на неисправный накопитель." : desc;
+      tip =
+        !scenario() && step === 6 ? "Нажмите на неисправный накопитель." : desc;
     let list = options()
       .map(
         ([s, ok], i) =>
           '<button class="' +
           (arHint && ok === true
             ? "clue"
-            : step === 6 && i === 2
+            : !scenario() && step === 6 && i === 2
               ? "bad"
               : "") +
           '" onclick="answer(' +
@@ -272,7 +273,9 @@ function drawAR(force) {
         .map(([k, v]) => "<div>" + k + "<b>" + v + "</b></div>")
         .join("") +
       "</div>" +
-      (step === 6 ? '<div class="driveArt">' + list + "</div>" : list);
+      (!scenario() && step === 6
+        ? '<div class="driveArt">' + list + "</div>"
+        : list);
   }
   panel.innerHTML =
     "<small>DC / " +

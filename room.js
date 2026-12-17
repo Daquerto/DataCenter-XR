@@ -107,13 +107,15 @@ function rackState(r, status) {
   let img =
     status === "ok"
       ? r.normal
-      : (r[status] ??= rackArt(r.name, true, status === "empty"));
+      : (r[incident + status] ??= scenario()
+          ? moduleArt(r.name, status === "empty")
+          : rackArt(r.name, true, status === "empty"));
   r.front.material = material(img);
   warningLight.visible = status !== "ok";
   warningLight.position.set(r.s * 1.55, 0.012, r.z);
   warningLight.updateMatrixWorld();
   if (renderer) {
-    driveDir = status === "empty" ? 1 : 0;
+    driveDir = !scenario() && status === "empty" ? 1 : 0;
     driveAge = 0;
     driveModel.visible = false;
   }

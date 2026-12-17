@@ -6,13 +6,11 @@ let storageWarned = false,
 function saveShift() {
   if (restoring) return;
   try {
-    if (!step) {
-      localStorage.removeItem(slot);
-      return;
-    }
     localStorage.setItem(
       slot,
       JSON.stringify({
+        incident,
+        round,
         step,
         mistakes,
         seconds: elapsed(),
@@ -42,7 +40,7 @@ function restoreShift() {
     !data ||
     !racks[data.target] ||
     !Number.isInteger(data.step) ||
-    data.step < 1 ||
+    data.step < 0 ||
     data.step > 11 ||
     !Array.isArray(data.log)
   )
@@ -50,28 +48,33 @@ function restoreShift() {
   restoring = true;
   try {
     rackState(target, "ok");
+    restoreCase(data);
     target = racks[data.target];
     step = data.step;
     current = racks[data.current] || null;
     mistakes = data.mistakes;
     log = data.log;
     window.hints = data.hints || 0;
-    start = Date.now() - data.seconds * 1000;
+    start = step ? Date.now() - data.seconds * 1000 : 0;
     finished = data.done ? Date.now() : 0;
     processState =
-      data.job && jobs[step]?.includes(data.job.kind) ? data.job : null;
+      data.job && sequence()?.includes(data.job.kind) ? data.job : null;
     if (processState) {
       processState.title = names[processState.kind];
       processState.feedback = "";
     }
-    rackState(target, step >= 9 ? "ok" : step === 7 ? "empty" : "alarm");
+    rackState(
+      target,
+      step >= 9 ? "ok" : step === 7 && incident !== "link" ? "empty" : "alarm",
+    );
     go(current);
     refresh();
     dirty = true;
-    toast(
-      "Смена восстановлена · " +
-        (step === 11 ? "Итоги" : "Шаг " + step + " из 10"),
-    );
+    if (step)
+      toast(
+        "Смена восстановлена · " +
+          (step === 11 ? "Итоги" : "Шаг " + step + " из 10"),
+      );
   } finally {
     restoring = false;
   }
